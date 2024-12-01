@@ -1,0 +1,132 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Profile {
+  id         String   @id
+  name       String
+  email      String   @unique
+  nickname   String   @unique
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  bio        String?
+  photo      String?
+
+  status_id Int
+
+  status UserStatus @relation(fields: [status_id], references: [id])
+
+  company UserCompany[]
+  wallet  UserWallet[]
+
+  @@map("profile")
+}
+
+model UserType {
+  id          String @id
+  description String
+
+  @@map("user_type")
+}
+
+model UserStatus {
+  id          Int    @id @default(autoincrement())
+  description String
+
+  User    Profile[]
+  Company Company[]
+
+  @@map("user_status")
+}
+
+model Company {
+  id         String     @id @default(cuid())
+  name       String
+  fiscal_doc String
+  email      String     @unique
+  created_at DateTime   @default(now())
+  status     UserStatus @relation(fields: [status_id], references: [id])
+
+  status_id      Int
+  users          UserCompany[]
+  company_wallet CompanyWallet[]
+
+  @@map("company")
+}
+
+model UserCompany {
+  id         String   @id @default(cuid())
+  created_at DateTime @default(now())
+  user       Profile  @relation(fields: [id_user], references: [id])
+  company    Company  @relation(fields: [id_company], references: [id])
+
+  id_user    String
+  id_company String
+
+  @@map("user_company")
+}
+
+model UserWallet {
+  id        String   @id @default(cuid())
+  create_at DateTime @default(now())
+  user      Profile  @relation(fields: [id_user], references: [id])
+  wallet    Wallet   @relation(fields: [wallet_id], references: [id])
+
+  id_user   String
+  wallet_id String
+
+  @@map("user_wallet")
+}
+
+model Wallet {
+  id             String              @id @default(cuid())
+  hash           String              @unique
+  balance        Float
+  user           UserWallet[]
+  transaction    WalletTransaction[]
+  company_wallet CompanyWallet[]
+
+  @@map("wallet")
+}
+
+model WalletTransaction {
+  id                String   @id @default(cuid())
+  wallet            Wallet   @relation(fields: [id_wallet], references: [id])
+  value_transaction Float
+  transaction_date  DateTime @default(now())
+
+  id_wallet String
+
+  @@map("wallet_transaction")
+}
+
+model ZCoinPool {
+  id   String @id @default(cuid())
+  type String
+  pool Float
+
+  @@map("zcoin_pool")
+}
+
+model CompanyWallet {
+  id        Int      @id @default(autoincrement())
+  create_at DateTime @default(now())
+  company   Company  @relation(fields: [id_company], references: [id])
+  wallet    Wallet   @relation(fields: [id_wallet], references: [id])
+
+  id_company String
+  id_wallet  String
+
+  @@map("company_wallet")
+}
