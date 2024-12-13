@@ -9,12 +9,12 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
 model Profile {
-  id         String   @id
+  id         String   @id @unique
   name       String
   email      String   @unique
   nickname   String   @unique
@@ -23,7 +23,7 @@ model Profile {
   bio        String?
   photo      String?
 
-  status_id Int
+  status_id Int @default(1)
 
   status UserStatus @relation(fields: [status_id], references: [id])
 
@@ -68,10 +68,10 @@ model Company {
 model UserCompany {
   id         String   @id @default(cuid())
   created_at DateTime @default(now())
-  user       Profile  @relation(fields: [id_user], references: [id])
+  user       Profile  @relation(fields: [user_id], references: [id])
   company    Company  @relation(fields: [id_company], references: [id])
 
-  id_user    String
+  user_id    String
   id_company String
 
   @@map("user_company")
@@ -80,10 +80,10 @@ model UserCompany {
 model UserWallet {
   id        String   @id @default(cuid())
   create_at DateTime @default(now())
-  user      Profile  @relation(fields: [id_user], references: [id])
+  user      Profile  @relation(fields: [user_id], references: [id])
   wallet    Wallet   @relation(fields: [wallet_id], references: [id])
 
-  id_user   String
+  user_id   String
   wallet_id String
 
   @@map("user_wallet")
@@ -91,8 +91,7 @@ model UserWallet {
 
 model Wallet {
   id             String              @id @default(cuid())
-  hash           String              @unique
-  balance        Float
+  balance        Float               @default(0)
   user           UserWallet[]
   transaction    WalletTransaction[]
   company_wallet CompanyWallet[]
