@@ -8,7 +8,8 @@ import { GetWalletsByUserIdUseCase } from './application/use-cases/get-wallets-b
 import { IncreaseBalanceUseCase } from './application/use-cases/increase-balance.use-case';
 import { DecreaseBalanceUseCase } from './application/use-cases/decrease-balance.use-case';
 import { TransferBalanceUseCase } from './application/use-cases/transfer-balance.use-case';
-
+import { LogWalletOperationUseCase } from './application/use-cases/log-wallet-operation.use-case';
+import { PrismaWalletLogRepository } from './infrastructure/prisma-wallet-log.repository';
 @Module({
   imports: [PrismaModule, UserModule],
   controllers: [WalletController],
@@ -17,11 +18,18 @@ import { TransferBalanceUseCase } from './application/use-cases/transfer-balance
       provide: 'WalletRepository',
       useClass: PrismaWalletRepository,
     },
+    {
+      provide: 'WalletLogRepository',
+      useClass: PrismaWalletLogRepository,
+    },
+    PrismaWalletLogRepository,
     GetWalletUseCase,
     GetWalletsByUserIdUseCase,
     IncreaseBalanceUseCase,
     DecreaseBalanceUseCase,
     TransferBalanceUseCase,
+    LogWalletOperationUseCase,
   ],
+  exports: ['WalletRepository', 'WalletLogRepository'],
 })
 export class WalletModule {}

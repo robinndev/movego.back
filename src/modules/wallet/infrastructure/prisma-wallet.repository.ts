@@ -6,10 +6,14 @@ import {
 } from '@nestjs/common';
 import { Wallet } from '../domain/entity/wallet.entity';
 import { WalletRepository } from '../domain/repository/wallet.repository';
+import { LogWalletOperationUseCase } from '../application/use-cases/log-wallet-operation.use-case';
 
 @Injectable()
 export class PrismaWalletRepository implements WalletRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly logWalletOperationUseCase: LogWalletOperationUseCase,
+  ) {}
 
   async create({ user_name }: { user_name: string }): Promise<Wallet> {
     const createdWallet = await this.prisma.wallet.create({
@@ -18,6 +22,16 @@ export class PrismaWalletRepository implements WalletRepository {
         balance: 0,
       },
     });
+
+    const test = await this.logWalletOperationUseCase.execute({
+      walletId: createdWallet.id,
+      type: 'RECEIPT',
+      operation: 'Created',
+      amount: 0,
+      details: 'Initial balance set to 0',
+    });
+
+    console.log(test);
 
     return new Wallet(
       createdWallet.balance,
@@ -73,39 +87,66 @@ export class PrismaWalletRepository implements WalletRepository {
     );
   }
 
+  async findByHash(hash: string): Promise<Wallet | null> {
+    const wallet = await this.prisma.wallet.findUnique({ where: { hash } });
+    if (!wallet) return null;
+    return new Wallet(wallet.balance, wallet.hash, wallet.name, wallet.id);
+  }
+
   async transferBalance(
-    fromWalletId: string,
-    toWalletId: string,
+    from_wallet_hash: string,
+    to_wallet_hash: string,
     amount: number,
+    category?: string,
   ): Promise<void> {
     const fromWallet = await this.prisma.wallet.findUnique({
-      where: { hash: fromWalletId },
+      where: { hash: from_wallet_hash },
     });
     if (!fromWallet) {
-      throw new NotFoundException(`Wallet with ID ${fromWalletId} not found`);
+      throw new NotFoundException(
+        `Wallet with ID ${from_wallet_hash} not found`,
+      );
     }
     if (fromWallet.balance < amount) {
       throw new BadRequestException(
-        `Insufficient balance in wallet with ID ${fromWalletId}`,
+        `Insufficient balance in wallet with ID ${from_wallet_hash}`,
       );
     }
 
     const toWallet = await this.prisma.wallet.findUnique({
-      where: { hash: toWalletId },
+      where: { hash: to_wallet_hash },
     });
     if (!toWallet) {
-      throw new NotFoundException(`Wallet with ID ${toWalletId} not found`);
+      throw new NotFoundException(`Wallet with ID ${to_wallet_hash} not found`);
     }
 
     await this.prisma.$transaction([
       this.prisma.wallet.update({
-        where: { hash: fromWalletId },
+        where: { hash: from_wallet_hash },
         data: { balance: { decrement: amount } },
       }),
       this.prisma.wallet.update({
-        where: { hash: toWalletId },
+        where: { hash: to_wallet_hash },
         data: { balance: { increment: amount } },
       }),
     ]);
+
+    await this.logWalletOperationUseCase.execute({
+      walletId: fromWallet.id,
+      type: 'TRANSFER',
+      operation: 'Transferred',
+      category: category || '',
+      amount: -amount,
+      details: `Transferred ${amount} to wallet with ID ${toWallet.id}`,
+    });
+
+    await this.logWalletOperationUseCase.execute({
+      walletId: toWallet.id,
+      type: 'RECEIPT',
+      operation: 'Received',
+      category: category || '',
+      amount: amount,
+      details: `Received ${amount} from wallet with ID ${fromWallet.id}`,
+    });
   }
 }

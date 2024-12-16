@@ -18,6 +18,7 @@ enum OperationType {
   PAYMENT
   RECEIPT
   PURCHASE
+  CREATION
 }
 
 model Profile {
@@ -84,10 +85,11 @@ model UserCompany {
   @@map("user_company")
 }
 
-model WalletLog {
+model WalletTransaction {
   id        String        @id @default(cuid())
   wallet    Wallet        @relation(fields: [wallet_id], references: [id])
   type      OperationType
+  category  String?
   operation String
   amount    Float
   timestamp DateTime      @default(now())
@@ -95,7 +97,7 @@ model WalletLog {
 
   wallet_id String
 
-  @@map("wallet_log")
+  @@map("wallet_transaction")
 }
 
 model UserWallet {
@@ -118,20 +120,8 @@ model Wallet {
   user           UserWallet[]
   transaction    WalletTransaction[]
   company_wallet CompanyWallet[]
-  WalletLog      WalletLog[]
 
   @@map("wallet")
-}
-
-model WalletTransaction {
-  id                String   @id @default(cuid())
-  wallet            Wallet   @relation(fields: [id_wallet], references: [id])
-  value_transaction Float
-  transaction_date  DateTime @default(now())
-
-  id_wallet String
-
-  @@map("wallet_transaction")
 }
 
 model ZCoinPool {

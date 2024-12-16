@@ -97,7 +97,8 @@ export class WalletController {
       transfer_balance: {
         value: {
           from_wallet_id: 'wallet-id-123',
-          to_user_email: 'user@example.com',
+          to_wallet_id: 'user@example.com',
+          category: 'Games',
           amount: 50,
         },
       },
@@ -107,8 +108,9 @@ export class WalletController {
   async transferBalance(@Body() transferWalletDto: TransferWalletDto) {
     return this.transferBalanceUseCase.execute(
       transferWalletDto.from_wallet_id,
-      transferWalletDto.to_user_email,
+      transferWalletDto.to_wallet_id,
       transferWalletDto.amount,
+      transferWalletDto.category,
     );
   }
 }
