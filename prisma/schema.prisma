@@ -13,6 +13,13 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum OperationType {
+  TRANSFER
+  PAYMENT
+  RECEIPT
+  PURCHASE
+}
+
 model Profile {
   id         String   @id @unique
   name       String
@@ -77,6 +84,20 @@ model UserCompany {
   @@map("user_company")
 }
 
+model WalletLog {
+  id        String        @id @default(cuid())
+  wallet    Wallet        @relation(fields: [wallet_id], references: [id])
+  type      OperationType
+  operation String
+  amount    Float
+  timestamp DateTime      @default(now())
+  details   String?
+
+  wallet_id String
+
+  @@map("wallet_log")
+}
+
 model UserWallet {
   id        String   @id @default(cuid())
   create_at DateTime @default(now())
@@ -91,10 +112,13 @@ model UserWallet {
 
 model Wallet {
   id             String              @id @default(cuid())
+  name           String
+  hash           String              @unique @default(cuid())
   balance        Float               @default(0)
   user           UserWallet[]
   transaction    WalletTransaction[]
   company_wallet CompanyWallet[]
+  WalletLog      WalletLog[]
 
   @@map("wallet")
 }

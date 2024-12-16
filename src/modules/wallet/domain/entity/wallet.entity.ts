@@ -1,6 +1,8 @@
 export class Wallet {
   constructor(
-    public readonly id: string,
-    public readonly balance: number,
+    public balance: number,
+    public readonly hash: string,
+    public readonly name?: string,
+    public readonly id?: string,
   ) {}
 }

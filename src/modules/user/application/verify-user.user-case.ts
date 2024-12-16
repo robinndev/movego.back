@@ -21,7 +21,11 @@ export class VerifyUserUseCase {
         throw new Error('Token inválido ou sem email');
       }
 
+      console.log('decoded', decoded);
+
       let user = await this.userRepository.findByEmail(decoded.email);
+
+      console.log('user', user);
 
       if (!user) {
         user = await this.userRepository.create({
@@ -32,10 +36,12 @@ export class VerifyUserUseCase {
           status_id: decoded.status_id,
         });
 
-        const wallet = await this.walletRepository.create();
+        const wallet = await this.walletRepository.create({
+          user_name: decoded?.first_name,
+        });
 
-        console.log(wallet);
-        console.log(user.id);
+        console.log('wallet', wallet);
+
         if (wallet) {
           await this.userRepository.addWalletToUser(user.id, wallet.id);
         }
