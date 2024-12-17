@@ -21,4 +21,24 @@ export class PrismaWalletLogRepository implements WalletLogRepository {
       },
     });
   }
+
+  async findByWalletId(walletId: string): Promise<WalletLog[]> {
+    const logs = await this.prisma.walletTransaction.findMany({
+      where: { wallet_id: walletId },
+      orderBy: { timestamp: 'desc' },
+    });
+
+    return logs.map(
+      (log) =>
+        new WalletLog(
+          log.wallet_id,
+          log.type,
+          log.operation,
+          log.amount,
+          log.timestamp,
+          log.category,
+          log.details,
+        ),
+    );
+  }
 }

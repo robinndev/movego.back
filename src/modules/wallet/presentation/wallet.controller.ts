@@ -7,6 +7,7 @@ import { UpdateWalletDto } from '../application/dto/update-wallet.dto';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { TransferWalletDto } from '../application/dto/transfer-wallet.dto';
 import { TransferBalanceUseCase } from '../application/use-cases/transfer-balance.use-case';
+import { GetWalletAnalyticsUseCase } from '../application/use-cases/get-wallet-analytics.use-case';
 
 @ApiTags('Wallet')
 @Controller('wallet')
@@ -17,6 +18,7 @@ export class WalletController {
     private readonly increaseBalanceUseCase: IncreaseBalanceUseCase,
     private readonly decreaseBalanceUseCase: DecreaseBalanceUseCase,
     private readonly transferBalanceUseCase: TransferBalanceUseCase,
+    private readonly getWalletAnalyticsUseCase: GetWalletAnalyticsUseCase,
   ) {}
 
   @ApiOperation({ summary: 'Get wallet information' })
@@ -112,5 +114,10 @@ export class WalletController {
       transferWalletDto.amount,
       transferWalletDto.category,
     );
+  }
+
+  @Get(':walletId/analytics')
+  async getWalletAnalytics(@Param('walletId') walletId: string) {
+    return this.getWalletAnalyticsUseCase.execute(walletId);
   }
 }
