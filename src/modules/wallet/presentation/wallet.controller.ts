@@ -8,6 +8,7 @@ import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { TransferWalletDto } from '../application/dto/transfer-wallet.dto';
 import { TransferBalanceUseCase } from '../application/use-cases/transfer-balance.use-case';
 import { GetWalletAnalyticsUseCase } from '../application/use-cases/get-wallet-analytics.use-case';
+import { GetUserWalletsWithIncomeExpensesUseCase } from '../application/use-cases/get-user-wallets-with-income-expenses.use-case';
 
 @ApiTags('Wallet')
 @Controller('wallet')
@@ -19,6 +20,7 @@ export class WalletController {
     private readonly decreaseBalanceUseCase: DecreaseBalanceUseCase,
     private readonly transferBalanceUseCase: TransferBalanceUseCase,
     private readonly getWalletAnalyticsUseCase: GetWalletAnalyticsUseCase,
+    private readonly getUserWalletsWithIncomeExpensesUseCase: GetUserWalletsWithIncomeExpensesUseCase,
   ) {}
 
   @ApiOperation({ summary: 'Get wallet information' })
@@ -119,5 +121,10 @@ export class WalletController {
   @Get(':walletId/analytics')
   async getWalletAnalytics(@Param('walletId') walletId: string) {
     return this.getWalletAnalyticsUseCase.execute(walletId);
+  }
+
+  @Get('user/:userId/income-expenses')
+  async getUserWalletsWithIncomeExpenses(@Param('userId') userId: string) {
+    return this.getUserWalletsWithIncomeExpensesUseCase.execute(userId);
   }
 }

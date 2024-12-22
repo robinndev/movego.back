@@ -5,7 +5,7 @@ export interface WalletRepository {
   findById(id: string): Promise<Wallet | null>;
   findByUserId(userId: string): Promise<Wallet[]>;
   findByHash(hash: string): Promise<Wallet | null>;
-  update(wallet: Wallet): Promise<Wallet>;
+  update(wallet: Wallet, amount: number): Promise<Wallet>;
   transferBalance(
     fromWalletId: string,
     toWalletId: string,

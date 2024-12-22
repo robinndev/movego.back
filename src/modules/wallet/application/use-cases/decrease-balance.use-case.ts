@@ -24,6 +24,6 @@ export class DecreaseBalanceUseCase {
       );
     }
     wallet.balance -= amount;
-    return this.walletRepository.update(wallet);
+    return this.walletRepository.update(wallet, amount);
   }
 }

@@ -13,7 +13,8 @@ export class IncreaseBalanceUseCase {
     if (!wallet) {
       throw new NotFoundException(`Wallet with ID ${id} not found`);
     }
+
     wallet.balance += amount;
-    return this.walletRepository.update(wallet);
+    return this.walletRepository.update(wallet, amount);
   }
 }

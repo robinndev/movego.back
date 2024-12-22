@@ -11,6 +11,7 @@ import { TransferBalanceUseCase } from './application/use-cases/transfer-balance
 import { LogWalletOperationUseCase } from './application/use-cases/log-wallet-operation.use-case';
 import { PrismaWalletLogRepository } from './infrastructure/prisma-wallet-log.repository';
 import { GetWalletAnalyticsUseCase } from './application/use-cases/get-wallet-analytics.use-case';
+import { GetUserWalletsWithIncomeExpensesUseCase } from './application/use-cases/get-user-wallets-with-income-expenses.use-case';
 @Module({
   imports: [PrismaModule, UserModule],
   controllers: [WalletController],
@@ -31,6 +32,7 @@ import { GetWalletAnalyticsUseCase } from './application/use-cases/get-wallet-an
     TransferBalanceUseCase,
     LogWalletOperationUseCase,
     GetWalletAnalyticsUseCase,
+    GetUserWalletsWithIncomeExpensesUseCase,
   ],
   exports: ['WalletRepository', 'WalletLogRepository'],
 })

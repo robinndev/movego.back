@@ -45,7 +45,7 @@ export class PrismaWalletRepository implements WalletRepository {
     const wallet = await this.prisma.wallet.findUnique({ where: { id } });
     console.log(wallet);
     if (!wallet) return null;
-    return new Wallet(wallet.balance, wallet.hash, wallet.name);
+    return new Wallet(wallet.balance, wallet.hash, wallet.name, wallet.id);
   }
 
   async findByUserId(userId: string): Promise<Wallet[]> {
@@ -68,11 +68,12 @@ export class PrismaWalletRepository implements WalletRepository {
           userWallet.wallet.balance,
           userWallet.wallet.hash,
           userWallet.wallet.name,
+          userWallet.wallet.id,
         ),
     );
   }
 
-  async update(wallet: Wallet): Promise<Wallet> {
+  async update(wallet: Wallet, amount: number): Promise<Wallet> {
     const updatedWallet = await this.prisma.wallet.update({
       where: { id: wallet.id },
       data: {
@@ -80,10 +81,19 @@ export class PrismaWalletRepository implements WalletRepository {
       },
     });
 
+    await this.logWalletOperationUseCase.execute({
+      walletId: updatedWallet.id,
+      type: 'PURCHASE',
+      operation: 'ZCoins Purchase',
+      amount: amount,
+      details: 'Compra de ZCoins',
+    });
+
     return new Wallet(
       updatedWallet.balance,
       updatedWallet.hash,
       updatedWallet.name,
+      updatedWallet.id,
     );
   }
 

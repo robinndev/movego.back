@@ -33,14 +33,10 @@ export class GetWalletAnalyticsUseCase {
 
     logs.forEach((log) => {
       const month = log.timestamp.getMonth();
-      if (log.type === 'RECEIPT') {
+      if (log.type === 'RECEIPT' || log.type === 'PURCHASE') {
         incomeData[month] += log.amount;
         totalIncome += log.amount;
-      } else if (
-        log.type === 'TRANSFER' ||
-        log.type === 'PAYMENT' ||
-        log.type === 'PURCHASE'
-      ) {
+      } else if (log.type === 'TRANSFER' || log.type === 'PAYMENT') {
         const positiveAmount = Math.abs(log.amount);
         expensesData[month] += positiveAmount;
         totalExpenses += positiveAmount;
@@ -91,7 +87,7 @@ export class GetWalletAnalyticsUseCase {
         yearlyData[year] = { used: 0, remaining: 0, transferred: 0 };
       }
 
-      if (log.type === 'RECEIPT') {
+      if (log.type === 'RECEIPT' || log.type === 'PURCHASE') {
         weeklyData[week].remaining += log.amount;
         monthlyData[month].remaining += log.amount;
         yearlyData[year].remaining += log.amount;
@@ -100,7 +96,7 @@ export class GetWalletAnalyticsUseCase {
         weeklyData[week].transferred += positiveAmount;
         monthlyData[month].transferred += positiveAmount;
         yearlyData[year].transferred += positiveAmount;
-      } else if (log.type === 'PAYMENT' || log.type === 'PURCHASE') {
+      } else if (log.type === 'PAYMENT') {
         const positiveAmount = Math.abs(log.amount);
         weeklyData[week].used += positiveAmount;
         monthlyData[month].used += positiveAmount;
@@ -203,15 +199,11 @@ export class GetWalletAnalyticsUseCase {
     const expensesByCategory = {};
 
     logs.forEach((log) => {
-      if (
-        log.type === 'TRANSFER' ||
-        log.type === 'PAYMENT' ||
-        log.type === 'PURCHASE'
-      ) {
+      if (log.type === 'TRANSFER' || log.type === 'PAYMENT') {
         if (!expensesByCategory[log.category]) {
           expensesByCategory[log.category] = 0;
         }
-        expensesByCategory[log.category] += log.amount;
+        expensesByCategory[log.category] += Math.abs(log.amount);
       }
     });
 
