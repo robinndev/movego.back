@@ -13,12 +13,11 @@ export class AwsService {
   constructor(private readonly configService: ConfigService) {
     this.ec2Client = new EC2Client({
       profile: 'default',
-      region: 'eu-central-1',
+      region: process.env.AWS_REGION,
       credentials: {
-        accessKeyId: 'ASIAZPPF7VNURCSYCSST',
-        secretAccessKey: 'rc4UdGQxwBz8ScT853fB8qFrSZFijyeQ0du6yQFL',
-        sessionToken:
-          'IQoJb3JpZ2luX2VjELf//////////wEaCXVzLWVhc3QtMSJIMEYCIQCbue4wkoQ61wh3O5Og8h5nk7W2H8CDCTImrcz5fCGTsAIhANGnMJBA2A0EM9daCrT+mdPp8/Xy8JXpOs0vB0PgV+YyKpUDCK///////////wEQABoMNjUxNzA2NzM5NTYxIgxPDVzftDNBfB5ZcAYq6QJOeeqjrIAIaiVILVAHkCE3qJQK9jra5WrVibdANuF4HZocqoNYrJeRk0hj+PpdHQzDdjeVuV4RARxdq9/zC5CZcqAmDmcjs2ljWQNmkvZucZfO+shL2yM78J6JskAgtkq4/sxydzCW1kyKE2gFFqRMKTyuUJkTT7GQLj1kwueW3b71/q9uY2YUdJ6xkYJLmk7/Jk5VA+AzF4ms6dBFD67r3t8TETVA4gJe9ohgM+LSoxeOelWf3QcZK4dEKPP9/TVE+uudc9Jiz69IyrQejbHzY47BO466dejDRw18cNlQHjTdGpjmPUz3BlKpi2t41negIMQ+PPFkC+b1vMbf94InkcSXV+cknTvFGtxY5teIfrR8Aw2hnrFtMxFIDaNAN0hwt9vb13tQQbGzDqB+rrBXzoesBpzXUhnzsEwk3x64j+0ISKjhHnZ3cwa11XdfGANsGW6XvAQQux6fAGgbmvOhc29mXKtDtwA8MNyUu7wGOqUBH6STuIyIIPr4FTlee387AAs0zT4mlR/MmE9PEXvsOkFftTRc73aFR7IBI9EasCvvGHLuijZRTIAH+yzGktkChpAMvCFoSmZYpke1vt6DaFBJpZGYRAK7TCgqg8YFqZNhS93+dYf4ssYLXbLhcB8kcwSGmkAHsaMYTZUxBmJzn4AuvbuDmBOCeYoMMJTJgQLLCo5HFxK8rYU5gMt8CXgOn85Ygb5u',
+        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+        // sessionToken: process.env.AWS_SESSION_TOKEN,
       },
     });
   }
