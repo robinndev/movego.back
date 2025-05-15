@@ -7,6 +7,7 @@ import { WalletModule } from './modules/wallet/wallet.module';
 
 import { ConfigModule } from '@nestjs/config';
 import { AwsModule } from './modules/aws/aws.module';
+import { RemoteAccessModule } from './modules/remote-access/remote-access.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { AwsModule } from './modules/aws/aws.module';
       isGlobal: true,
     }),
     AwsModule,
+    RemoteAccessModule,
   ],
   controllers: [AppController],
   providers: [AppService],
